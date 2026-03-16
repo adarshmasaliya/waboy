@@ -263,6 +263,23 @@ export default function App() {
     }
   };
 
+  const skipLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/guest', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        localStorage.setItem('token', data.token);
+        setToken(data.token);
+        setUser(data.user);
+      }
+    } catch (e) {
+      console.error('Guest access failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const connectWhatsApp = async () => {
     setConnecting(true);
     try {
@@ -367,13 +384,22 @@ export default function App() {
                 required
               />
             </div>
-            <button 
-              type="submit"
-              disabled={loading}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-3 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? <Loader2 className="animate-spin" size={20} /> : (isLogin ? 'Sign In' : 'Create Account')}
-            </button>
+            <div className="grid grid-cols-2 gap-4 mt-2">
+              <button 
+                type="submit"
+                disabled={loading}
+                className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-3 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {loading ? <Loader2 className="animate-spin" size={20} /> : (isLogin ? 'Sign In' : 'Create Account')}
+              </button>
+              <button 
+                type="button"
+                onClick={skipLogin}
+                className="bg-white/5 hover:bg-white/10 text-white font-bold py-3 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                Go
+              </button>
+            </div>
           </form>
 
           <div className="mt-6 text-center">
@@ -759,32 +785,16 @@ export default function App() {
                             </div>
 
                             <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-1">Welcome Message</label>
-                              <p className="text-[10px] text-white/20 ml-1 mb-2">This text appears before the numbered options.</p>
+                              <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-1">Menu Message Content</label>
                               <textarea 
-                                rows={3}
-                                value={m.welcomeMessage || ''}
-                                onChange={(e) => {
-                                  const updated = menus.map(item => item.id === m.id ? { ...item, welcomeMessage: e.target.value } : item);
-                                  setMenus(updated);
-                                }}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 transition-colors resize-none"
-                                placeholder="Welcome to ABC Salon 👋..."
-                              />
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-1">Full Message Override (Optional)</label>
-                              <p className="text-[10px] text-white/20 ml-1 mb-2">If set, this will be used instead of the Welcome Message + Options list.</p>
-                              <textarea 
-                                rows={4}
+                                rows={6}
                                 value={m.text}
                                 onChange={(e) => {
                                   const updated = menus.map(item => item.id === m.id ? { ...item, text: e.target.value } : item);
                                   setMenus(updated);
                                 }}
                                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500/50 transition-colors resize-none"
-                                placeholder="Custom full message..."
+                                placeholder="Welcome to ABC Salon 👋..."
                               />
                             </div>
 

@@ -74,6 +74,12 @@ async function startServer() {
         res.json({ token, user: { id: user.id, email: user.email } });
     });
 
+    app.post('/api/guest', (req, res) => {
+        const guestId = 'guest_' + Math.random().toString(36).substr(2, 9);
+        const token = jwt.sign({ userId: guestId }, JWT_SECRET);
+        res.json({ token, user: { id: guestId, email: 'guest@example.com', name: 'Guest User' } });
+    });
+
     // --- Middleware ---
     const authenticate = (req: any, res: any, next: any) => {
         const token = req.headers.authorization?.split(' ')[1];
@@ -216,15 +222,7 @@ async function startServer() {
                                     const nextMenu = userMenus.find(m => m.id === selectedOption.value);
                                     if (nextMenu && nextMenu.enabled) {
                                         chatState.set(remoteJid, { userId, step: 'awaiting_menu_selection', currentMenuId: nextMenu.id });
-                                        
-                                        // Construct message with welcome message and options
-                                        let messageText = nextMenu.welcomeMessage || nextMenu.text;
-                                        if (nextMenu.welcomeMessage && nextMenu.options?.length > 0) {
-                                            const optionsList = nextMenu.options.map((o: any) => `${o.id}️⃣ ${o.label}`).join('\n');
-                                            messageText = `${nextMenu.welcomeMessage}\n\n${optionsList}`;
-                                        }
-                                        
-                                        await sock.sendMessage(remoteJid, { text: messageText });
+                                        await sock.sendMessage(remoteJid, { text: nextMenu.text });
                                     } else {
                                         await sock.sendMessage(remoteJid, { text: 'Sorry, this menu is currently unavailable.' });
                                         chatState.delete(remoteJid);
@@ -252,7 +250,6 @@ async function startServer() {
                         isRoot: true,
                         enabled: true,
                         trigger: 'menu', 
-                        welcomeMessage: 'Welcome to our Business 👋\n\nPlease choose an option:',
                         text: 'Welcome to our Business 👋\n\nPlease choose an option:\n\n1️⃣ Book Appointment\n2️⃣ View Price List\n3️⃣ Business Hours\n4️⃣ Talk to Support',
                         options: [
                             { id: '1', label: 'Book Appointment', action: 'booking' },
@@ -265,15 +262,7 @@ async function startServer() {
                     if (lowerText === rootMenu.trigger?.toLowerCase() || lowerText === 'hi' || lowerText === 'hello') {
                         if (rootMenu.enabled) {
                             chatState.set(remoteJid, { userId, step: 'awaiting_menu_selection', currentMenuId: rootMenu.id });
-                            
-                            // Construct message with welcome message and options
-                            let messageText = rootMenu.welcomeMessage || rootMenu.text;
-                            if (rootMenu.welcomeMessage && rootMenu.options?.length > 0) {
-                                const optionsList = rootMenu.options.map((o: any) => `${o.id}️⃣ ${o.label}`).join('\n');
-                                messageText = `${rootMenu.welcomeMessage}\n\n${optionsList}`;
-                            }
-
-                            await sock.sendMessage(remoteJid, { text: messageText });
+                            await sock.sendMessage(remoteJid, { text: rootMenu.text });
                             return;
                         }
                     }
@@ -389,7 +378,6 @@ async function startServer() {
                 isRoot: true,
                 enabled: true,
                 trigger: 'menu', 
-                welcomeMessage: 'Welcome to our Business 👋\n\nPlease choose an option:',
                 text: 'Welcome to our Business 👋\n\nPlease choose an option:\n\n1️⃣ Book Appointment\n2️⃣ View Price List\n3️⃣ Business Hours\n4️⃣ Talk to Support',
                 options: [
                     { id: '1', label: 'Book Appointment', action: 'booking' },
